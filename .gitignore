@@ -59,3 +59,8 @@ logs/
 # Temporary files
 *.tmp
 .cache/
+
+# JARVIS specific
+.env  # Contains API keys
+logs/
+
