@@ -8,6 +8,11 @@ import time
 from pathlib import Path
 from dotenv import load_dotenv
 
+# Load environment variables FIRST, before any config imports
+env_path = Path(__file__).parent.parent / ".env"
+if env_path.exists():
+    load_dotenv(env_path)
+
 # Add src to path for imports
 src_path = Path(__file__).parent
 sys.path.insert(0, str(src_path))
@@ -168,15 +173,7 @@ class JARVIS:
 
 def main():
     """Main entry point"""
-    # Load environment variables
-    env_path = Path(__file__).parent.parent / ".env"
-    if env_path.exists():
-        load_dotenv(env_path)
-        logger.debug(f"Loaded environment from {env_path}")
-    else:
-        logger.warning(f".env file not found at {env_path}")
-        logger.warning("Please copy .env.example to .env and add your Gemini API key")
-
+    # Environment variables are already loaded at module level
     # Create JARVIS instance
     try:
         jarvis = JARVIS()
