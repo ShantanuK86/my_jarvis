@@ -20,6 +20,7 @@ sys.path.insert(0, str(src_path))
 from logger import setup_logger
 from config import SPEECH_TIMEOUT
 from clap_detector import ClapDetector
+from wake_word_detector import WakeWordDetector
 from speech_processor import SpeechProcessor
 from llm_handler import LLMHandler
 from app_launcher import AppLauncher
@@ -39,7 +40,8 @@ class JARVIS:
 
         try:
             # Initialize components
-            self.clap_detector = ClapDetector(callback=self.on_clap_detected)
+            self.clap_detector = ClapDetector(callback=self.on_activation)
+            self.wake_word_detector = WakeWordDetector(callback=self.on_activation)
             self.speech_processor = SpeechProcessor()
             self.llm_handler = LLMHandler()
             self.app_launcher = AppLauncher()
@@ -58,12 +60,12 @@ class JARVIS:
             logger.error(f"Failed to initialize JARVIS: {e}")
             raise
 
-    def on_clap_detected(self):
-        """Callback when clap is detected - start conversation"""
-        logger.info("🔔 Clap detected - activating JARVIS")
+    def on_activation(self):
+        """Callback when activated (either clap or wake word) - start conversation"""
+        logger.info("🔔 JARVIS activated - starting conversation")
 
         if self.is_in_conversation:
-            logger.debug("Already in conversation, ignoring clap")
+            logger.debug("Already in conversation, ignoring activation")
             return
 
         try:
@@ -76,9 +78,14 @@ class JARVIS:
             self.listen_for_commands()
 
         except Exception as e:
-            logger.error(f"Error in clap callback: {e}")
+            logger.error(f"Error in activation callback: {e}")
         finally:
             self.is_in_conversation = False
+
+    def on_clap_detected(self):
+        """Callback when clap is detected - start conversation"""
+        logger.info("🔔 Clap detected - activating JARVIS")
+        self.on_activation()
 
     def listen_for_commands(self):
         """Listen for user voice commands"""
@@ -126,14 +133,17 @@ class JARVIS:
         try:
             self.is_running = True
 
-            # Start clap detection
+            # Start both clap detection and wake word detection
             self.clap_detector.start_listening()
+            self.wake_word_detector.start_listening()
 
-            logger.info("✓ JARVIS is active and listening for claps...")
-            logger.info("Clap your hands to activate! (Press Ctrl+C to exit)")
+            logger.info("✓ JARVIS is active and listening...")
+            logger.info("👋 CLAP YOUR HANDS to activate JARVIS!")
+            logger.info("(Press Ctrl+C to exit)")
 
             # Keep running
             while self.is_running:
+                import time
                 time.sleep(0.5)
 
         except KeyboardInterrupt:
@@ -155,6 +165,7 @@ class JARVIS:
         # Cleanup components
         try:
             self.clap_detector.cleanup()
+            self.wake_word_detector.cleanup()
             self.speech_processor.cleanup()
             self.llm_handler.cleanup()
             self.app_launcher.cleanup()

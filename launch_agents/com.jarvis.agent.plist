@@ -7,7 +7,7 @@
 
 	<key>ProgramArguments</key>
 	<array>
-		<string>/usr/bin/python3</string>
+		<string>JARVIS_PATH/venv/bin/python3</string>
 		<string>JARVIS_PATH/src/main.py</string>
 	</array>
 
@@ -41,8 +41,7 @@
 	<string>USERNAME</string>
 
 	<key>ProcessType</key>
-	<string>Background</string>
-
+        <string>Interactive</string>
 	<key>StandardInPath</key>
 	<string>/dev/null</string>
 </dict>

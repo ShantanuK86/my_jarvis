@@ -59,6 +59,9 @@ fi
 echo ""
 echo "Setting up macOS Launch Agent..."
 
+# Create LaunchAgents directory if it doesn't exist
+mkdir -p "$HOME_DIR/Library/LaunchAgents"
+
 # Create a temporary plist with substituted paths
 PLIST_FILE="$HOME_DIR/Library/LaunchAgents/com.jarvis.agent.plist"
 PLIST_TEMPLATE="$JARVIS_PATH/launch_agents/com.jarvis.agent.plist"

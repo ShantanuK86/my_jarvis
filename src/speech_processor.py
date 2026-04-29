@@ -77,7 +77,7 @@ class SpeechProcessor:
 
     def speak(self, text, speed=VOICE_SPEED):
         """
-        Speak text using macOS text-to-speech
+        Speak text using macOS text-to-speech with slow male voice (Alex)
 
         Args:
             text: Text to speak
@@ -88,21 +88,24 @@ class SpeechProcessor:
                 logger.warning("Empty text provided to speak function")
                 return
 
-            logger.info(f"Speaking: {text}")
+            logger.info(f"🔊 SPEAKING: {text}")
 
-            # Use macOS native 'say' command for TTS
+            # Use macOS native 'say' command for TTS with male voice Alex
             # Adjust speed by modifying the rate parameter
-            rate = int(300 * speed)  # Base rate * speed multiplier
+            # Use Alex voice (male, professional, British-like accent)
+            # Default speed 0.7 for slower, more deliberate speech (like JARVIS)
+            speed_adjusted = speed if speed else 0.7  # Default to slower speech
+            rate = int(150 * speed_adjusted)  # Base rate * speed multiplier (lower = slower)
 
             cmd = [
                 "say",
                 "-r", str(rate),
-                "-v", "Victoria",  # macOS voice (male/female voices available)
+                "-v", "Alex",  # Male voice: Alex (best for JARVIS)
                 text
             ]
 
             subprocess.run(cmd, check=True, capture_output=True)
-            logger.debug("Speech synthesis completed")
+            logger.debug(f"Speech synthesis completed with Alex voice at rate {rate}")
 
         except subprocess.CalledProcessError as e:
             logger.error(f"Text-to-speech error: {e}")

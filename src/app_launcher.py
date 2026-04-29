@@ -163,9 +163,211 @@ class AppLauncher:
         return list(SYSTEM_COMMANDS.keys())
 
     @staticmethod
-    def cleanup():
-        """Clean up resources"""
-        logger.info("App Launcher cleaned up")
+    def spotify_play():
+        """Play current track in Spotify"""
+        try:
+            apple_script = '''
+            tell application "Spotify"
+                play
+            end tell
+            '''
+            subprocess.run(
+                ["osascript", "-e", apple_script],
+                check=False,
+                capture_output=True,
+                timeout=5
+            )
+            logger.info("🎵 Spotify: Play")
+            return True
+        except Exception as e:
+            logger.error(f"Error: Spotify play - {e}")
+            return False
+
+    @staticmethod
+    def spotify_pause():
+        """Pause current track in Spotify"""
+        try:
+            apple_script = '''
+            tell application "Spotify"
+                pause
+            end tell
+            '''
+            subprocess.run(
+                ["osascript", "-e", apple_script],
+                check=False,
+                capture_output=True,
+                timeout=5
+            )
+            logger.info("🎵 Spotify: Pause")
+            return True
+        except Exception as e:
+            logger.error(f"Error: Spotify pause - {e}")
+            return False
+
+    @staticmethod
+    def spotify_next():
+        """Skip to next track in Spotify"""
+        try:
+            apple_script = '''
+            tell application "Spotify"
+                next track
+            end tell
+            '''
+            subprocess.run(
+                ["osascript", "-e", apple_script],
+                check=False,
+                capture_output=True,
+                timeout=5
+            )
+            logger.info("🎵 Spotify: Next Track")
+            return True
+        except Exception as e:
+            logger.error(f"Error: Spotify next - {e}")
+            return False
+
+    @staticmethod
+    def spotify_previous():
+        """Go to previous track in Spotify"""
+        try:
+            apple_script = '''
+            tell application "Spotify"
+                previous track
+            end tell
+            '''
+            subprocess.run(
+                ["osascript", "-e", apple_script],
+                check=False,
+                capture_output=True,
+                timeout=5
+            )
+            logger.info("🎵 Spotify: Previous Track")
+            return True
+        except Exception as e:
+            logger.error(f"Error: Spotify previous - {e}")
+            return False
+
+    @staticmethod
+    def spotify_search_and_play(query):
+        """
+        Search for a song in Spotify and play it
+        
+        Args:
+            query: Song name, artist, or full search term
+            
+        Returns:
+            Boolean indicating success
+        """
+        try:
+            logger.info(f"🎵 Spotify: Searching and playing '{query}'")
+            
+            # Open Spotify if not running
+            subprocess.run(["open", "-a", "Spotify"], check=False)
+            
+            import time
+            time.sleep(2)
+            
+            # Use AppleScript to search and play
+            # This uses Spotify's URL scheme which is more reliable
+            apple_script = f'''
+            tell application "Spotify"
+                activate
+                delay 0.5
+                -- Use keyboard shortcut Cmd+L to focus search
+                key code 37 using command down
+                delay 0.5
+                -- Clear any existing text
+                key code 124 using command down
+                delay 0.3
+                -- Type search query
+                keystroke "{query}"
+                delay 1
+                -- Press Enter to search
+                key code 36
+                delay 2
+                -- Select first result and play
+                key code 49
+                delay 1
+                key code 36
+            end tell
+            '''
+            
+            result = subprocess.run(
+                ["osascript", "-e", apple_script],
+                check=False,
+                capture_output=True,
+                timeout=15,
+                text=True
+            )
+            
+            logger.info(f"✅ Spotify playing: {query}")
+            return True
+            
+        except Exception as e:
+            logger.error(f"Error searching Spotify for '{query}': {e}")
+            return False
+
+    @staticmethod
+    def open_spotify_and_play(song_name="Iron Man Theme", artist="Black Sabbath"):
+        """
+        Open Spotify and play a specific song
+
+        Args:
+            song_name: Name of the song (e.g., "Iron Man Theme")
+            artist: Artist name (e.g., "Black Sabbath")
+
+        Returns:
+            Boolean indicating success
+        """
+        try:
+            logger.info(f"🎵 Opening Spotify and playing: {song_name} by {artist}")
+            
+            # Open Spotify
+            subprocess.run(["open", "-a", "Spotify"], check=False)
+            
+            import time
+            time.sleep(2)
+            
+            # Search and play the song
+            query = f"{song_name} {artist}"
+            return AppLauncher.spotify_search_and_play(query)
+            
+        except Exception as e:
+            logger.error(f"Error opening Spotify: {e}")
+            return False
+
+    @staticmethod
+    def spotify_get_status():
+        """
+        Get current playback status from Spotify
+        
+        Returns:
+            Dictionary with status info
+        """
+        try:
+            apple_script = '''
+            tell application "Spotify"
+                set currentTrack to name of current track
+                set currentArtist to artist of current track
+                set isPlaying to player state
+                return currentTrack & " by " & currentArtist & " - " & isPlaying
+            end tell
+            '''
+            
+            result = subprocess.run(
+                ["osascript", "-e", apple_script],
+                check=False,
+                capture_output=True,
+                timeout=5,
+                text=True
+            )
+            
+            if result.stdout:
+                return result.stdout.strip()
+            return None
+            
+        except Exception as e:
+            logger.error(f"Error getting Spotify status: {e}")
+            return None
 
 
 # Demo/testing function

@@ -132,9 +132,33 @@ class LLMHandler:
         """
         message_lower = user_message.lower()
 
+        # Spotify control commands (highest priority)
+        spotify_commands = {
+            "spotify_play": ["play", "play music", "play the music", "resume"],
+            "spotify_pause": ["pause", "stop", "stop music", "stop the music"],
+            "spotify_next": ["next", "skip", "next track", "next song"],
+            "spotify_previous": ["previous", "back", "previous track", "last track", "rewind"],
+        }
+
+        for command, keywords in spotify_commands.items():
+            for keyword in keywords:
+                if keyword in message_lower:
+                    return ("spotify_control", command)
+
+        # Spotify search and play (e.g., "play bohemian rhapsody")
+        if "play " in message_lower or "play " in message_lower:
+            # Extract the song/artist name after "play"
+            try:
+                if "play " in message_lower:
+                    song_part = message_lower.split("play ", 1)[1].strip()
+                    if song_part and len(song_part) > 2:
+                        return ("spotify_search", song_part)
+            except:
+                pass
+
         # App launch commands
         app_commands = {
-            "spotify": ["spotify", "open spotify", "play music"],
+            "spotify": ["spotify", "open spotify", "open music"],
             "vscode": ["vscode", "code", "open code"],
             "browser": ["browser", "open browser", "chrome"],
             "terminal": ["terminal", "open terminal", "command line"],

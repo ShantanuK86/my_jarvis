@@ -28,7 +28,7 @@ PHRASE_TIME_LIMIT = None  # None = unlimited
 SPEECH_LANGUAGE = "en-US"
 
 # Text-to-Speech
-VOICE_SPEED = float(os.getenv("VOICE_SPEED", "1.0"))
+VOICE_SPEED = float(os.getenv("VOICE_SPEED", "0.7"))  # Slower speech for JARVIS character
 TTS_RATE = 150  # words per minute (for pyttsx3)
 
 # Gemini API
